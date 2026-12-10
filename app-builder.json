@@ -1,0 +1,45 @@
+{
+  "app_name": "ZeroNetCDP",
+  "package_name": "zeronetcdp",
+  "version": "0.5.0",
+  "description": "Which switch port the CardputerZero is plugged into",
+  "store": {
+    "summary": "Plug in the cable: switch, port and VLAN from CDP and LLDP",
+    "description": "ZeroNetCDP shows the switch, port, VLAN and link at the other end of the Ethernet cable, from CDP and LLDP, and keeps a history.\n\nIt also shows what a port or Wi-Fi network lets through (mask, hosts heard by ARP, DHCP answers), the adapters with their addresses, and runs ping, DNS lookup, TCP port and subnet scan. These tests send packets: use them only on a network you may test.\n\nA small system service captures CDP, LLDP, ARP and DHCP only and sends nothing but a DHCP Discover when asked; the app itself runs without privileges. Slide the slider above the USB-A port to HUB, then reboot once after installing.\n\nTiled menu and 3D help screen. Interface in English and French.",
+    "categories": [
+      "System Tools"
+    ],
+    "screenshots": [
+      "screenshot/menu.png",
+      "screenshot/port.png",
+      "screenshot/segment.png",
+      "screenshot/network.png",
+      "screenshot/ping.png",
+      "screenshot/help.png"
+    ],
+    "icon": "packaging/icon.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/sukoshi1507/zeronetcdp",
+    "author": {
+      "github": "sukoshi1507",
+      "display_name": "sukoshi1507"
+    },
+    "share_code": "ZNCD",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": true,
+      "additional_hardware": false,
+      "background_service": true,
+      "external_display": false
+    },
+    "locales": {
+      "fr": {
+        "title": "ZeroNetCDP",
+        "summary": "Branchez le câble : switch, port et VLAN par CDP et LLDP"
+      }
+    }
+  },
+  "bin_name": "zeronetcdp"
+}

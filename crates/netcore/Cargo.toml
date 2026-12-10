@@ -1,0 +1,13 @@
+[package]
+name = "netcore"
+version = "0.5.0"
+edition = "2024"
+license = "MIT"
+description = "CDP, LLDP, DHCP and ARP parsers, active tests and history for ZeroNetCDP"
+publish = false
+
+[dependencies]
+chrono = { version = "0.4.45", features = ["serde"] }
+libc = "0.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"

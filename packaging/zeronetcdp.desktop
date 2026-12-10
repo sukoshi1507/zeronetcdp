@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ZeroNetCDP
+Comment=Switch and port at the end of the cable (CDP/LLDP)
+Exec=/usr/share/APPLaunch/bin/zeronetcdp
+Icon=share/images/zeronetcdp.png
+Terminal=false
+X-Gh0st-SDK=1
+X-Gh0st-Screen=any
+X-Gh0st-Permissions=network

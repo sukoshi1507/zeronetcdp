@@ -1,0 +1,25 @@
+[Unit]
+Description=ZeroNetCDP capture helper: CDP, LLDP, ARP, DHCP; sends a DHCP Discover on request
+Requires=zeronetcdp-helper.socket
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/lib/zeronetcdp/zeronetcdp-helper
+# Packet capture is the one privilege it holds.
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_PACKET
+IPAddressDeny=any

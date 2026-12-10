@@ -1,0 +1,14 @@
+Package: zeronetcdp
+Version: 0.5.0
+Architecture: arm64
+Maintainer: sukoshi <sukoshi1507@users.noreply.github.com>
+Section: APPLaunch
+Conflicts: zeroport
+Replaces: zeroport
+Priority: optional
+Homepage: https://github.com/sukoshi1507/zeronetcdp
+Description: Which switch port is the CardputerZero plugged into
+ Shows the switch, port and VLAN at the other end of the Ethernet cable, from
+ CDP and LLDP, probes DHCP and keeps a history. A small service captures CDP,
+ LLDP, ARP and DHCP only and sends nothing but a DHCP Discover on request; the
+ app itself runs without privileges.

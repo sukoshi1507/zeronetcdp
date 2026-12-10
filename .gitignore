@@ -1,0 +1,9 @@
+target/
+*.deb
+# Phone videos carry the GPS position: never commit one.
+*.MOV
+*.mov
+*.mp4
+# Captures of real networks.
+*.pcap
+*.pcapng
