@@ -29,6 +29,7 @@ const TOOLS: u32 = 4;
 const HELP: u32 = 5;
 const SEGMENT: u32 = 6;
 const PORT: u32 = 7;
+const RADAR: u32 = 8;
 const ASK_PROBE: u32 = 14;
 /// Between two frames of the menu, and how many follow a key or news.
 const FRAME_MS: u64 = 70;
@@ -453,8 +454,13 @@ impl Home {
             2 => self.show(View::Segment, cx),
             3 => self.open_tools(cx),
             4 => self.open_history(cx),
+            5 => self.open_radar(cx),
             _ => self.open_help(cx),
         }
+    }
+
+    fn open_radar(&self, cx: &mut Cx) {
+        cx.push(crate::wifi_radar::Radar::new(self.french));
     }
 
     fn tiles(&self) -> Vec<Tile> {
@@ -509,22 +515,22 @@ impl Home {
             tile("ethernet-port", &name, port, 0x37e0a0),
             tile("wifi", t("Network", "Réseau"), ip, 0x4fb8ff),
             tile("shield", "Segment", segment, 0xffb454),
-            tile(
-                "wrench",
-                t("Tools", "Outils"),
-                "ping · dns".into(),
-                0xff7ac6,
-            ),
+            tile("wrench", t("Tools", "Outils"), "ping·dns".into(), 0xff7ac6),
             tile(
                 "list",
                 t("History", "Journal"),
-                format!("{history} {}", t("heard", "reçus")),
+                // The narrow tile has no room for the word past 99.
+                match history {
+                    0..100 => format!("{history} {}", t("heard", "reçus")),
+                    n => n.to_string(),
+                },
                 0xb99cff,
             ),
+            tile("radio-tower", "Radar", "Wi-Fi·BT".into(), 0xff6b5a),
             tile(
                 "sparkles",
                 t("Help", "Aide"),
-                t("how to", "mode d'emploi").into(),
+                t("how to", "notice").into(),
                 0xffe066,
             ),
         ]
@@ -818,6 +824,7 @@ impl Page for Home {
         c.add(Command::action(NETWORK, say(self.french, "Network", "Réseau")).keys("n"));
         c.add(Command::action(TOOLS, say(self.french, "Tools", "Outils")).keys("t"));
         c.add(Command::action(HISTORY, say(self.french, "History", "Historique")).keys("j"));
+        c.add(Command::action(RADAR, "Radar").keys("w"));
         c.add(Command::action(HELP, say(self.french, "Help", "Aide")).keys("h"));
         c.add(Command::toggle(LANGUAGE, "Français", self.french).keys("l"));
     }
@@ -829,6 +836,7 @@ impl Page for Home {
             NETWORK => self.open_network(cx),
             TOOLS => self.open_tools(cx),
             HISTORY => self.open_history(cx),
+            RADAR => self.open_radar(cx),
             HELP => self.open_help(cx),
             LANGUAGE => {
                 self.french = !self.french;

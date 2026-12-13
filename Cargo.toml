@@ -1,6 +1,6 @@
 [package]
 name = "zeronetcdp"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 license = "MIT"
 description = "Which switch port am I plugged into: CDP/LLDP on the CardputerZero"
@@ -10,6 +10,8 @@ publish = false
 [dependencies]
 netcore = { path = "crates/netcore" }
 gh0st-app = { git = "https://github.com/therezor/CardPuterZeroOS", branch = "sdk-v1" }
+# The Wi-Fi radar: its model and the readings. Only the radar module is used.
+network-toolbox = { git = "https://github.com/sukoshi1507/network-toolbox", rev = "5ef35395bbdfbc574c650a32645d90da3330cb65", default-features = false }
 chrono = "0.4.45"
 libc = "0.2"
 # The family's demoscene parts and chiptune, for the help screen.

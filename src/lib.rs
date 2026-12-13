@@ -15,3 +15,4 @@ pub mod netinfo;
 pub mod segment;
 pub mod tools;
 pub mod ui;
+pub mod wifi_radar;

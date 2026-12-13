@@ -99,6 +99,7 @@ const FRENCH: [Text; PAGES] = [
             "n réseau      t outils",
             "s segment     j journal",
             "p port   h aide   l langue",
+            "w radar Wi-Fi/BT",
         ],
     ),
     text(
@@ -137,6 +138,7 @@ const ENGLISH: [Text; PAGES] = [
             "n network     t tools",
             "s segment     j history",
             "p port   h help   l language",
+            "w Wi-Fi/BT radar",
         ],
     ),
     text(

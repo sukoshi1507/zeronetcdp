@@ -19,6 +19,32 @@ heard by ARP, and any DHCP answer. The probe sends a DHCP Discover, takes no
 lease, and lists every server that offers with its delay; two servers are
 flagged. The report can be saved as Markdown in `~/.local/share/zeronetcdp/`.
 
+## Wi-Fi radar
+
+The Radar tile, `w`, or Radar in the menu on 8: choose an access point from the list (`r`
+refreshes it), then Enter starts the hunt. The screen shows HOTTER, COLDER or
+STEADY from the filtered level, a gauge, a rough distance, and a sparkline of the
+recent levels. Options are in the menu: Geiger clicks (`g`), show the name and
+BSSID (`v`, hidden at each opening), calibrate at a known distance (`c`, one point,
+`z` resets it).
+
+Wi-Fi is passive by default: it reads the levels the radio and NetworkManager
+already know, and transmits nothing. Asking for new scans (`a`) sends probe
+requests; it asks first, is never remembered, and is off again when the radar is
+closed.
+
+`b` turns to Bluetooth LE devices. BlueZ cannot listen without sending scan
+requests, so the app asks before it scans, and hears nothing until then.
+Bluetooth must be on in the system. Phones, watches and trackers often change
+their address, so a target can vanish.
+
+The hunt and the scan pause when the app goes behind another. There is no
+direction and no monitor mode: one antenna cannot tell one.
+
+It needs `iw`; `network-manager` (nmcli) is suggested for the Wi-Fi list and
+scans, `bluez` for Bluetooth. Geiger clicks need `alsa-utils` or
+`pipewire-bin`; without them the hunt is silent. The app runs unprivileged.
+
 ## Network and tools
 
 The adapters with address, mask, gateway, DNS, link and Wi-Fi association.
@@ -41,13 +67,13 @@ frames and can ask for the probe, nothing else.
     rustup target add aarch64-unknown-linux-musl
     ./build-deb.sh                     # needs dpkg-deb
     # copy the .deb to the device, then there:
-    sudo apt install ./zeronetcdp_0.5.0_arm64.deb
+    sudo apt install ./zeronetcdp_0.6.0_arm64.deb
     sudo reboot                        # the new group counts from the next login
 
 ## Keys
 
 Up and Down (F and X), Enter to open, Esc to go back, `p` port, `s` segment, `n`
-network, `t` tools, `j` history, `h` help, `l` French or English.
+network, `t` tools, `j` history, `w` Wi-Fi radar, `h` help, `l` French or English.
 
 ## Help
 

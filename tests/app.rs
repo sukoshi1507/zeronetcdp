@@ -12,6 +12,7 @@ use zeronetcdp::capture::{self, Ended, FILTER};
 use zeronetcdp::neighbors::Neighbors;
 use zeronetcdp::net::{self, Iface, Received};
 use zeronetcdp::ui::{self, Home};
+use zeronetcdp::wifi_radar::Radar;
 use zeronetcdp::{netinfo, tools};
 
 fn scratch(name: &str) -> PathBuf {
@@ -593,4 +594,125 @@ fn without_a_cable_the_probe_goes_over_wifi() {
     d.keys("down\nenter");
     assert_eq!(d.title(), "DHCP 192.0.2.1");
     println!("wifi screens in {}", dir.display());
+}
+
+#[test]
+fn the_radar_has_a_tile_on_the_home_screen() {
+    let dir = scratch("radar-tile");
+    let home = Home::new(dir.join("absent.sock"), fake_sys("radar-tile-sys"))
+        .with_data_dir(dir.clone())
+        .silent();
+    let mut d = Driver::new(home);
+    d.wait(1_200);
+    d.save(&dir.join("menu.png")).unwrap();
+    assert!(d.lint().is_empty(), "{:?}", d.lint());
+    d.keys("l\nwait 1200");
+    d.save(&dir.join("menu-fr.png")).unwrap();
+    d.keys("l\nwait 1200");
+    // Second row, third tile.
+    d.keys("down\nright\nright\nenter\nwait 300");
+    assert_eq!(d.title(), "Radar");
+    println!("radar tile in {}", dir.display());
+}
+
+#[test]
+fn the_radar_is_in_the_menu() {
+    // The device's own radar only lists what is heard: no hunt, no scan.
+    let dir = scratch("radar");
+    let home = Home::new(dir.join("absent.sock"), fake_sys("radar-sys"))
+        .with_data_dir(dir.clone())
+        .silent();
+    let mut d = Driver::new(home);
+    d.keys("w\nwait 300");
+    assert_eq!(d.title(), "Radar");
+    assert!(d.dialog().is_none());
+    assert!(d.lint().is_empty(), "{:?}", d.lint());
+    d.keys("esc\nwait 200");
+    assert_eq!(d.title(), "ZeroNetCDP");
+}
+
+#[test]
+fn the_radar_hunts_passively_and_asks_before_scanning() {
+    let mut d = Driver::new(Radar::demo(false));
+    let dir = scratch("radar-demo");
+    let save = |d: &mut Driver, name: &str| {
+        assert!(d.lint().is_empty(), "{name}: {:?}", d.lint());
+        d.save(&dir.join(format!("{name}.png"))).unwrap();
+    };
+    d.keys("wait 100");
+    save(&mut d, "radar-list");
+    d.keys("enter\nwait 100");
+    save(&mut d, "radar-ready");
+    d.keys("enter\nwait 2500");
+    save(&mut d, "radar-hunting");
+    // Asking for scans is confirmed first; Esc keeps them off.
+    d.keys("a\nwait 100");
+    assert!(d.dialog().is_some());
+    save(&mut d, "radar-ask-scans");
+    d.keys("esc\nwait 100");
+    assert!(d.dialog().is_none());
+    d.keys("v\nwait 100");
+    save(&mut d, "radar-revealed");
+    // Esc steps back to the list and stops the hunt; the list is still there.
+    d.keys("esc\nwait 200");
+    assert_eq!(d.title(), "Radar");
+    assert!(d.dialog().is_none());
+    save(&mut d, "radar-back");
+    println!("radar screens in {}", dir.display());
+}
+
+#[test]
+fn asking_for_scans_is_confirmed_each_time_and_switched_off_without_a_question() {
+    let mut d = Driver::new(Radar::demo(false));
+    d.keys("wait 100\nenter\nwait 100\nenter\nwait 300");
+    d.keys("a\nwait 100");
+    assert!(d.dialog().is_some());
+    d.keys("enter\nwait 100");
+    assert!(d.dialog().is_none());
+    // Off again: no question, and nothing is remembered for the next hunt.
+    d.keys("a\nwait 100");
+    assert!(d.dialog().is_none());
+    d.keys("esc\nwait 100");
+    d.keys("enter\nwait 100\nenter\nwait 300");
+    d.keys("a\nwait 100");
+    assert!(d.dialog().is_some());
+}
+
+#[test]
+fn the_radar_demo_hides_the_target_name_by_default() {
+    let mut d = Driver::new(Radar::demo(true));
+    d.wait(100);
+    assert!(d.lint().is_empty(), "list: {:?}", d.lint());
+    d.keys("enter\nwait 100\nenter\nwait 1500");
+    assert!(d.lint().is_empty(), "hunt: {:?}", d.lint());
+    d.save(&std::env::temp_dir().join("zeronetcdp-radar-fr.png"))
+        .unwrap();
+    // No dialog is open: nothing was asked, nothing was sent.
+    assert!(d.dialog().is_none());
+    d.keys("enter\nwait 100");
+    assert!(d.lint().is_empty());
+}
+
+#[test]
+fn the_radar_turns_to_bluetooth_and_asks_before_it_scans() {
+    let mut d = Driver::new(Radar::demo(false));
+    let dir = scratch("radar-bluetooth");
+    let save = |d: &mut Driver, name: &str| {
+        assert!(d.lint().is_empty(), "{name}: {:?}", d.lint());
+        d.save(&dir.join(format!("{name}.png"))).unwrap();
+    };
+    d.keys("wait 100\nb\nwait 100");
+    assert_eq!(d.title(), "Radar BT");
+    assert!(d.dialog().is_some(), "scanning transmits: it asks");
+    save(&mut d, "bt-ask");
+    d.keys("esc\nwait 100");
+    assert!(d.dialog().is_none());
+    save(&mut d, "bt-list");
+    d.keys("enter\nwait 100\nenter\nwait 1500");
+    save(&mut d, "bt-hunt");
+    // Back to the list, then to Wi-Fi: no question there.
+    d.keys("esc\nwait 100\nb\nwait 100");
+    assert_eq!(d.title(), "Radar");
+    assert!(d.dialog().is_none());
+    println!("bluetooth screens in {}", dir.display());
 }

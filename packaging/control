@@ -1,7 +1,10 @@
 Package: zeronetcdp
-Version: 0.5.0
+Version: 0.6.0
 Architecture: arm64
 Maintainer: sukoshi <sukoshi1507@users.noreply.github.com>
+Depends: iw
+Suggests: network-manager, bluez
+Recommends: alsa-utils | pipewire-bin
 Section: APPLaunch
 Conflicts: zeroport
 Replaces: zeroport
@@ -11,4 +14,6 @@ Description: Which switch port is the CardputerZero plugged into
  Shows the switch, port and VLAN at the other end of the Ethernet cable, from
  CDP and LLDP, probes DHCP and keeps a history. A small service captures CDP,
  LLDP, ARP and DHCP only and sends nothing but a DHCP Discover on request; the
- app itself runs without privileges.
+ app itself runs without privileges. The radar reads Wi-Fi levels with iw and
+ NetworkManager, and Bluetooth levels with BlueZ; it transmits only after the
+ user allows a scan.

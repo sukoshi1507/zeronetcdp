@@ -8,8 +8,11 @@ use gh0st_app::prelude::*;
 use zerostack_cardputer3d::demo::fx::{background, copper, panel};
 use zerostack_cardputer3d::{Rgb, Surface, hsv, smooth};
 
-pub const COLUMNS: usize = 3;
+/// Tiles on the top row: they have the most to say. The others share the
+/// second one, narrower.
+const TOP: usize = 3;
 const WIDTH: i32 = 100;
+const NARROW: i32 = 73;
 const HEIGHT: i32 = 64;
 
 pub struct Tile {
@@ -27,8 +30,9 @@ pub fn step(selected: usize, key: Key, len: usize) -> usize {
     match key {
         Key::Right => (selected + 1) % len,
         Key::Left => (selected + len - 1) % len,
-        Key::Down if selected + COLUMNS < len => selected + COLUMNS,
-        Key::Up if selected >= COLUMNS => selected - COLUMNS,
+        // To the tile drawn below or above, three over four.
+        Key::Down if selected < TOP => [3, 4, 6][selected].min(len - 1),
+        Key::Up if selected >= TOP => [0, 1, 1, 2][(selected - TOP).min(3)],
         _ => selected,
     }
 }
@@ -40,8 +44,25 @@ fn fit(font: &Font, text: &str, width: i32) -> String {
     out
 }
 
-fn centred(canvas: &mut Canvas, font: &Font, text: &str, middle: i32, base: i32, colour: Rgb) {
-    let text = fit(font, text, WIDTH - 6);
+/// The column, the row and the width of a tile.
+fn place(index: usize) -> (i32, i32, i32) {
+    if index < TOP {
+        (5 + index as i32 * (WIDTH + 5), 0, WIDTH)
+    } else {
+        (5 + (index - TOP) as i32 * (NARROW + 6), 1, NARROW)
+    }
+}
+
+fn centred(
+    canvas: &mut Canvas,
+    font: &Font,
+    text: &str,
+    middle: i32,
+    base: i32,
+    w: i32,
+    colour: Rgb,
+) {
+    let text = fit(font, text, w - 6);
     let x = middle - font.measure(&text) / 2;
     font.draw(canvas, x + 1, base + 1, &text, 0);
     font.draw(canvas, x, base, &text, to565(colour));
@@ -67,25 +88,24 @@ pub fn draw(ui: &mut Ui, tiles: &[Tile], selected: usize, t: f32, age: f32) {
     let x = (width - fonts.big.measure(title)) / 2;
     wave(screen.0, &fonts.big, title, (x, 5), t, 2.0);
     for (i, tile) in tiles.iter().enumerate() {
-        let (column, row) = ((i % COLUMNS) as i32, (i / COLUMNS) as i32);
+        let (x, row, width) = place(i);
         let arriving = 1.0 - smooth(0.0, 0.45, age - i as f32 * 0.07);
-        let x = 5 + column * (WIDTH + 5);
         let y = 32 + row * (HEIGHT + 5) + (arriving * 150.0) as i32;
         if y >= screen.height() {
             continue;
         }
         let chosen = i == selected;
         let visible = HEIGHT.min(screen.height() - y);
-        panel(&mut screen, x, y, WIDTH, visible, tile.colour);
+        panel(&mut screen, x, y, width, visible, tile.colour);
         let mut bounce = 0;
         let mut name = 0xeef2f7;
         if chosen {
             let glow = hsv((t * 0.35).fract(), 0.65, 1.0);
-            frame(&mut screen, x - 1, y - 1, WIDTH + 2, visible + 2, glow);
+            frame(&mut screen, x - 1, y - 1, width + 2, visible + 2, glow);
             bounce = -((t * 5.0).sin().abs() * 4.0) as i32;
             name = glow;
         }
-        let middle = x + WIDTH / 2;
+        let middle = x + width / 2;
         icon::draw(
             screen.0,
             tile.icon,
@@ -94,13 +114,22 @@ pub fn draw(ui: &mut Ui, tiles: &[Tile], selected: usize, t: f32, age: f32) {
             y + 9 + bounce,
             to565(tile.colour),
         );
-        centred(screen.0, &fonts.body_bold, &tile.name, middle, y + 47, name);
+        centred(
+            screen.0,
+            &fonts.body_bold,
+            &tile.name,
+            middle,
+            y + 47,
+            width,
+            name,
+        );
         centred(
             screen.0,
             &fonts.small,
             &tile.status,
             middle,
             y + 60,
+            width,
             0x9aa6b8,
         );
     }
